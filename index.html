@@ -1,6 +1,44 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
+<!-- FRIENDS_SQL_SETUP: این بخش را یک بار در Supabase > SQL Editor اجرا کنید
+- - اجرا در Supabase  ->  SQL Editor  (فقط یک بار)
+
+create table if not exists public.friend_links (
+  id         uuid primary key default gen_random_uuid(),
+  from_id    text not null,
+  to_id      text not null,
+  status     text not null default 'pending',   - - pending | accepted | declined
+  created_at timestamptz not null default now()
+);
+create index if not exists friend_links_from_idx on public.friend_links (from_id);
+create index if not exists friend_links_to_idx   on public.friend_links (to_id);
+
+create table if not exists public.game_invites (
+  id         uuid primary key default gen_random_uuid(),
+  from_id    text not null,
+  to_id      text not null,
+  room_id    text not null,
+  stake      integer not null default 0,        - - 0 = غیرشرطی
+  status     text not null default 'pending',   - - pending | accepting | accepted | declined | cancelled | expired
+  refunded   boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists game_invites_to_idx   on public.game_invites (to_id, status);
+create index if not exists game_invites_from_idx on public.game_invites (from_id, status);
+
+alter table public.friend_links enable row level security;
+alter table public.game_invites enable row level security;
+
+drop policy if exists friend_links_all on public.friend_links;
+drop policy if exists game_invites_all on public.game_invites;
+create policy friend_links_all on public.friend_links for all using (true) with check (true);
+create policy game_invites_all on public.game_invites for all using (true) with check (true);
+
+grant all on public.friend_links, public.game_invites to anon, authenticated;
+
+-->
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#070312">
@@ -720,6 +758,52 @@ html[data-royal-table] #hokm-screen #felt{
 .packIt b{position:relative;display:block;font-size:15px;color:#ffe27a}
 .packIt small{position:relative;display:block;color:#cbbcf5;font-size:11.5px;margin:4px 0 10px;line-height:1.7}
 .packIt .sb{position:relative}
+
+/* ===== Friends + Inbox ===== */
+.frMail{position:relative}
+.frBadge{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#ff2e93;color:#fff;font:900 11px/19px var(--font);text-align:center;font-style:normal;box-shadow:0 0 12px #ff2e93;display:none;animation:frPulse 1.4s infinite;pointer-events:none;box-sizing:border-box}
+.frBadge.on{display:block}
+.frMail.has svg{animation:frRing 2.6s infinite;transform-origin:50% 0}
+@keyframes frPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes frRing{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(-14deg)}20%,40%{transform:rotate(14deg)}50%{transform:rotate(-6deg)}}
+@keyframes frSpin{to{transform:rotate(360deg)}}
+.frTile .frBadge{top:14px;right:auto;left:16px}
+#frOv{z-index:2500}
+#frModal{max-height:88vh;overflow-y:auto;text-align:right}
+#frModal h3{text-align:center}
+#frModal p{text-align:center}
+.frSub{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:15px;margin:14px 2px 10px}
+.frSub span{color:var(--cyan);font-size:13px}
+.frAddBtn{margin-bottom:6px}
+.friendRow .actB button.off{opacity:.5;filter:grayscale(.55)}
+.friendRow .actB button.frX{background:rgba(239,68,68,.16);color:#fca5a5;border:1px solid rgba(239,68,68,.4);padding:7px 10px}
+.frItem{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:10px}
+.frItem .top{display:flex;align-items:center;gap:10px}
+.frItem .inf{flex:1;text-align:right;min-width:0}.frItem .inf b{display:block;font-size:14px}.frItem .inf small{color:var(--muted);font-size:11.5px}
+.frAv{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--blue),var(--violet));display:grid;place-items:center;font-weight:900;color:#fff;flex:none}
+.frChip{margin-top:10px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.06);font-size:12.5px;font-weight:800;color:#cfd3ea;text-align:center}
+.frChip.bet{background:linear-gradient(135deg,rgba(255,200,61,.18),rgba(255,46,147,.1));border:1px solid rgba(255,200,61,.4);color:#ffd45a}
+.frAct{display:flex;gap:8px;margin-top:10px}
+.frAct button{flex:1;padding:11px;border-radius:12px;border:none;font:800 13px var(--font);cursor:pointer}
+.frAct .ok{background:linear-gradient(135deg,#22c55e,#0e9f8e);color:#04201e}
+.frAct .no{background:rgba(239,68,68,.16);color:#fca5a5;border:1px solid rgba(239,68,68,.4)}
+.frSeg{display:flex;gap:8px;margin:8px 0 12px}
+.frSeg button,.frTiers button{padding:12px 0;border-radius:14px;border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font:800 14px var(--font);cursor:pointer}
+.frSeg button{flex:1}
+.frSeg button.on,.frTiers button.on{border-color:#22e4ff;background:rgba(34,228,255,.18);color:#22e4ff}
+.frTiers{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.frPrize{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-radius:16px;margin-bottom:8px;background:linear-gradient(135deg,rgba(255,200,61,.18),rgba(255,46,147,.1));border:1px solid rgba(255,200,61,.4);font-weight:800;font-size:13px}
+.frPrize b{color:#ffd45a;font-size:16px}
+.frBal{font-size:12.5px;color:var(--muted);margin-bottom:8px}.frBal b{color:#fff}
+.frWarn{padding:10px 12px;border-radius:12px;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.4);color:#fca5a5;font-size:12.5px;line-height:1.8;margin-bottom:8px;text-align:right}
+.frFree{padding:11px;border-radius:14px;background:rgba(255,255,255,.05);color:var(--muted);font-size:12.5px;text-align:center;margin-bottom:8px}
+.frRules{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 14px}
+.frRules span{font-size:11px;padding:4px 9px;border-radius:20px;background:rgba(255,255,255,.06);color:#cfd3ea}
+.frSpin{width:62px;height:62px;margin:4px auto 12px;border-radius:50%;border:4px solid rgba(255,255,255,.12);border-top-color:#22e4ff;animation:frSpin 1s linear infinite}
+.frWaitSec{font-size:32px;font-weight:900;color:#22e4ff;text-align:center}
+#frToastBox{position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-60px);z-index:5000;opacity:0;padding:12px 20px;border-radius:14px;font-weight:700;font-size:14px;transition:.3s;background:#1a0d3a;border:1px solid #a855f7;color:#fff;max-width:90%;text-align:center;pointer-events:none}
+#frToastBox.err{border-color:#ef4444}
+#frToastBox.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
@@ -748,6 +832,7 @@ html[data-royal-table] #hokm-screen #felt{
   <div class="header">
     <div class="user"><div class="avatar" id="avatar">K</div><div><small>خوش آمدید</small><b id="helloUser">-</b></div></div>
     <div class="icons">
+      <button class="icon-btn frMail" id="btnInbox" data-fr="inbox" aria-label="inbox" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6.5L20.5 7"/></svg><i class="frBadge"></i></button>
       <button class="icon-btn" id="btnSettings" aria-label="settings" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       <button class="icon-btn" id="btnLogout" aria-label="logout" type="button"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg></button>
     </div>
@@ -776,6 +861,11 @@ html[data-royal-table] #hokm-screen #felt{
       <div class="hubTile" style="--tc:#22e4ff" onclick="hubOpen('shop')" role="button">
         <svg class="art" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hgShop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#ff2e93"/></linearGradient></defs><path d="M22 23v-4a10 10 0 0 1 20 0v4" fill="none" stroke="#ffd45a" stroke-width="3.4" stroke-linecap="round"/><path d="M9 23h46l-3 36H12z" fill="url(#hgShop)" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" stroke-linejoin="round"/><polygon points="32,32 41,42 32,54 23,42" fill="#22e4ff"/><path d="M23 42h18M32 32l-4 10 4 12 4-12-4-10" stroke="#fff" stroke-opacity=".6" fill="none"/></svg>
         <b>فروشگاه</b><small>آواتار، میز، پشت کارت</small>
+      </div>
+      <div class="hubTile frTile" style="--tc:#ff2e93;grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:14px 18px;text-align:right" onclick="go('friends')" role="button">
+        <svg class="art" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="width:48px;height:48px;margin:0;flex:none;animation:none"><circle cx="24" cy="20" r="10" fill="#ff2e93"/><path d="M5 54c0-11 8-18 19-18s19 7 19 18z" fill="#ff2e93"/><circle cx="44" cy="25" r="8" fill="#22e4ff"/><path d="M33 54c1-9 5-15 13-15s14 6 14 15z" fill="#22e4ff" opacity=".92"/></svg>
+        <div><b>دوستان</b><small>افزودن دوست و درخواست بازی</small></div>
+        <span class="frBadge"></span>
       </div>
       <div class="hubTile cmtTile" style="--tc:#22c55e;grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:14px 18px;text-align:right" onclick="go('rating')" role="button">
         <svg class="art" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="width:48px;height:48px;margin:0;flex:none;animation:none"><path d="M10 14h44a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H32l-12 10v-10h-10a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z" fill="#22c55e"/><circle cx="22" cy="29" r="3" fill="#fff"/><circle cx="32" cy="29" r="3" fill="#fff"/><circle cx="42" cy="29" r="3" fill="#fff"/></svg>
@@ -850,6 +940,13 @@ html[data-royal-table] #hokm-screen #felt{
     </div>
   </section>
 
+  <section class="view" id="view-friends">
+    <div class="hubTop"><button class="hbBack" type="button" onclick="go('home')" aria-label="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><span>دوستان</span></div>
+    <button class="btn frAddBtn" type="button" data-fr="add">＋ افزودن دوست</button>
+    <div id="frReqOut"></div>
+    <div id="frList"></div>
+  </section>
+
   <section class="view" id="view-hub">
     <div class="hubTop"><button class="hbBack" type="button" onclick="go('home')" aria-label="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><span>مرکز بازیکن</span></div>
     <div id="hubProfile"></div>
@@ -872,6 +969,7 @@ html[data-royal-table] #hokm-screen #felt{
     <header>
       <div class="logo"><div class="ic" id="logoIc">♠</div><h1>حکم آنلاین<small>بازی با توکن</small></h1></div>
       <div class="hr">
+        <button class="thb frMail" type="button" data-fr="inbox" title="نامه‌ها" style="background:var(--navy);color:var(--gold);padding:4px 9px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6.5L20.5 7"/></svg><i class="frBadge"></i></button>
         <button class="thb" id="thB" title="تغییر تم">🎨</button>
         <button class="thb" onclick="closeHokmScreen()" title="بازگشت" style="background:var(--navy)">↩</button>
         <div class="coins"><span id="hokmBal">0</span><span class="coin"></span></div>
@@ -1003,6 +1101,7 @@ html[data-royal-table] #hokm-screen #felt{
   </div>
 </div>
 
+<div class="overlay" id="frOv"><div class="modal" id="frModal"></div></div>
 <div class="overlay" id="msgOverlay"><div class="modal" id="msgModal"></div></div>
 <div class="overlay" id="settingsOverlay">
   <div class="modal">
@@ -1040,7 +1139,7 @@ html[data-royal-table] #hokm-screen #felt{
 
 const SUPABASE_URL = "https://txcdmnsmoagvoecswcdr.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR4Y2RtbnNtb2Fndm9lY3N3Y2RyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI3NDc3MDQsImV4cCI6MjEwODMyMzcwNH0.tdPdXS0YssPROmoV33jCMQx4cVFE_iv7-zx7Fe3qV1s";
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { realtime: { params: { eventsPerSecond: 40 } } });
 
 const TOKEN_PRICE = 1000;
 const CARD_NUMBER = "6219861975550053";
@@ -1169,7 +1268,7 @@ async function startSession(user){
   currentUser = user; shownBal = 0;
   $("authScreen").style.display="none"; $("app").style.display="flex"; $("authPass").value="";
   await refreshUserData(); go("home"); SFX.win(); showLoading(false);
-  startPresenceHeartbeat(); weeklyStartup(); inviteWelcome();
+  startPresenceHeartbeat(); weeklyStartup(); inviteWelcome(); try{friendsStart()}catch(e){}
 }
 async function refreshUserData(){
   if(!currentUser) return;
@@ -1179,7 +1278,7 @@ async function refreshUserData(){
   } catch(err) {}
 }
 function logout(){
-  currentUser = null; $("app").style.display="none"; $("authScreen").style.display="flex";
+  try{friendsStop()}catch(e){} currentUser = null; $("app").style.display="none"; $("authScreen").style.display="flex";
   $("authUser").value = ""; $("authPass").value = ""; SFX.nav();
   if(userPresenceInterval) clearInterval(userPresenceInterval);
 }
@@ -1190,6 +1289,7 @@ function go(v){
   document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.go===v));
   if(v==="sell")$("sellBal").textContent=fmt(currentUser?currentUser.tokens:0);
   if(v==="history")renderHistory();
+  if(v==="friends"){try{frRenderAll();frPoll()}catch(e){}}
   if(v==="rating"){renderRating();try{cmtLoad()}catch(e){}}
   if(v==="profile"){ if($("myUid")) $("myUid").textContent = userUid(currentUser); try{renderProfile()}catch(e){} }
   window.scrollTo({top:0,behavior:"smooth"});
@@ -1320,7 +1420,7 @@ async function startRandomPvpMatch() {
   // تلاش برای پیدا کردن اتاق موجود
   async function tryMatch() {
     if(!randomPvpMatchActive) return;
-    const { data: waitingRooms } = await db.from("game_rooms").select("id, creator_id").eq("mode", "1v1").eq("status", "waiting").eq("stake", pvpMode === 'bet' ? pvpStake : 0).lt("creator_id", currentUser.id).gte("created_at", new Date(Date.now()-45000).toISOString()).limit(1);
+    const { data: waitingRooms } = await db.from("game_rooms").select("id, creator_id").eq("mode", "1v1").eq("status", "waiting").or("is_private.is.null,is_private.eq.false").eq("stake", pvpMode === 'bet' ? pvpStake : 0).lt("creator_id", currentUser.id).gte("created_at", new Date(Date.now()-45000).toISOString()).limit(1);
     
     if (waitingRooms && waitingRooms.length > 0) {
       const room = waitingRooms[0];
@@ -1672,17 +1772,18 @@ async function playRoundOffline(){
   sortH(S.hands[0]);renderHand();loopOffline(g);
 }
 
-async function collectAnim(rel,mine){
+async function collectAnim(rel,mine,dur){
+  dur=dur||650;
   const tr=$h('trick'),seat=$h('s'+rel),target=seat&&(seat.querySelector('.av')||seat);
   if(tr&&target){
     const tg=target.getBoundingClientRect();
     [...tr.children].forEach(e=>{
       const r=e.getBoundingClientRect();
-      try{e.animate([{transform:getComputedStyle(e).transform,opacity:1},{transform:`translate(${tg.left+tg.width/2-r.left-r.width/2}px,${tg.top+tg.height/2-r.top-r.height/2}px) scale(.3)`,opacity:0}],{duration:650,easing:'ease-in',fill:'forwards'})}catch(_){e.style.opacity='0'}
+      try{e.animate([{transform:getComputedStyle(e).transform,opacity:1},{transform:`translate(${tg.left+tg.width/2-r.left-r.width/2}px,${tg.top+tg.height/2-r.top-r.height/2}px) scale(.3)`,opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'})}catch(_){e.style.opacity='0'}
     });
   }
   toastH(mine?(rel===0?'دست را بردید! +۱ امتیاز برای تیم شما 👏':'هم‌تیمی دست را برد! +۱ امتیاز برای تیم شما 👏'):'+۱ امتیاز برای تیم حریف',1000);
-  await sleep(650);
+  await sleep(dur);
 }
 function setTrump(t){const b=$h('trumpS');b.textContent=t==null?'—':SU[t];b.className=t!=null&&isRed(t)?'red':'';
   if(t!=null){const e=$h('trumpB');e.classList.remove('set');void e.offsetWidth;e.classList.add('set')}}
@@ -2451,7 +2552,7 @@ async function joinOnlineRoom(roomId){
   const me=ps.find(p=>p.profile_id===currentUser.id); if(!me)return toast('تو عضو این بازی نیستی',true);
   const n=room.mode==='1v1'?2:4;
   const humans=ps.filter(p=>!p.is_bot).sort((a,b)=>a.seat-b.seat);
-  lastBtnShow(false);OG={room,n,mySeat:me.seat,host:humans[0].profile_id===currentUser.id,hostId:humans[0].profile_id,pub:null,hands:null,queue:[],busy:false,chs:[],over:false};
+  lastBtnShow(false);OG={room,n,mySeat:me.seat,host:humans[0].profile_id===currentUser.id,hostId:humans[0].profile_id,pub:null,hands:null,queue:[],busy:false,chs:[],over:false,seq:0,lastSeq:-1,seen:new Set(),cardSending:false};
   try{openHokmScreen()}catch(e){}
   ['partyOv','lobbyOnline','lobby1v1','hokm-modeOv','end'].forEach(i=>{const e=$h(i)||$(i);if(e)e.classList.add('h')});
   $h('rnd').textContent=n===2?'تک‌به‌تک آنلاین':'حکم ۲ به ۲'; $h('trick').innerHTML=''; $h('hand').innerHTML='';
@@ -2468,10 +2569,14 @@ async function joinOnlineRoom(roomId){
   await ogNames(); ogChatInit(); ogPresenceInit();
   const stateCh=db.channel('og_st_'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'hokm_state',filter:'room_id=eq.'+roomId},p=>p.new&&ogApply(p.new));
   OG.chs.push(stateCh);
-  const stateReady=await ogWaitSubscribed(stateCh);
+  const bcCh=db.channel('og_bc_'+roomId,{config:{broadcast:{self:false,ack:false}}})
+    .on('broadcast',{event:'st'},m=>{if(OG&&OG.room.id===roomId&&m&&m.payload)ogApply(m.payload)})
+    .on('broadcast',{event:'mv'},m=>{if(OG&&OG.room.id===roomId&&OG.host&&m&&m.payload)ogEnqueue(m.payload)});
+  OG.chs.push(bcCh);OG.bc=bcCh;
+  const stateReady=(await Promise.all([ogWaitSubscribed(stateCh),ogWaitSubscribed(bcCh,5000)]))[0];
   if(!stateReady)console.warn('hokm_state realtime not ready; polling initial state');
   if(OG.host){
-    const moveCh=db.channel('og_mv_'+roomId).on('postgres_changes',{event:'INSERT',schema:'public',table:'hokm_moves',filter:'room_id=eq.'+roomId},p=>{if(OG&&OG.room.id===roomId){OG.queue.push(p.new);ogPump()}});
+    const moveCh=db.channel('og_mv_'+roomId).on('postgres_changes',{event:'INSERT',schema:'public',table:'hokm_moves',filter:'room_id=eq.'+roomId},p=>{if(OG&&OG.room.id===roomId){ogEnqueue(p.new)}});
     OG.chs.push(moveCh);
     const moveReady=await ogWaitSubscribed(moveCh);
     if(!moveReady)toast('اتصال حرکت‌ها در حال بازیابی است...',true);
@@ -2508,7 +2613,7 @@ function ogScheduleHostTakeover(){
     try{
       const {data,error}=await db.from('hokm_state').select('*').eq('room_id',OG.room.id).maybeSingle();
       if(error||!data||!data.pub)return;
-      OG.host=true;OG.hostId=currentUser.id;if(OG.hostTakeoverTimer){clearTimeout(OG.hostTakeoverTimer);OG.hostTakeoverTimer=null}OG.pub=data.pub;OG.hands=data.hands;OG.deck=(data.pub.deck||[]).slice();OG.over=data.pub.phase==='over';
+      OG.host=true;OG.hostId=currentUser.id;if(OG.hostTakeoverTimer){clearTimeout(OG.hostTakeoverTimer);OG.hostTakeoverTimer=null}OG.pub=data.pub;OG.seq=Math.max(OG.seq||0,data.pub._seq||0);OG.hands=data.hands;OG.deck=(data.pub.deck||[]).slice();OG.over=data.pub.phase==='over';
       if(!OG.over){toastH('اتصال میزبان قطع شد؛ بازی ادامه پیدا می‌کند',1800);ogTick();ogCheckOfflinePlayers()}
     }catch(e){console.warn('host takeover',e)}
   },6500);
@@ -2579,7 +2684,34 @@ function ogLeaveNotice(stake,n){
 /* ---- host engine ---- */
 const ogBot=seat=>OG.players.find(p=>p.seat===seat)?.is_bot;
 function ogShuffle(){const d=[];for(let s=0;s<4;s++)for(let v=2;v<=14;v++)d.push({s,v});for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}return d}
-async function ogSave(){await db.from('hokm_state').upsert({room_id:OG.room.id,pub:OG.pub,hands:OG.hands,updated_at:new Date().toISOString()})}
+function ogEnqueue(m){
+  if(!OG||!OG.host||!m)return;
+  const id=m.payload&&m.payload.id;
+  if(id){if(OG.seen.has(id))return;OG.seen.add(id);if(OG.seen.size>400)OG.seen.clear()}
+  OG.queue.push(m);ogPump();
+}
+function ogFlush(){
+  OG.saving=true;const roomId=OG.room.id;
+  OG.flushP=(async()=>{
+    try{while(OG&&OG.saveDirty){OG.saveDirty=false;const {error}=await db.from('hokm_state').upsert({room_id:roomId,pub:OG.pub,hands:OG.hands,updated_at:new Date().toISOString()});if(error)console.warn('save state',error)}}
+    catch(e){console.warn('save state',e)}
+    finally{if(OG)OG.saving=false}
+  })();
+  return OG.flushP;
+}
+/* وضعیت بازی: فوری برای میزبان رندر می‌شود، با WebSocket به حریف می‌رسد و در پس‌زمینه در دیتابیس ذخیره می‌شود */
+function ogSave(wait){
+  if(!OG||!OG.pub)return Promise.resolve();
+  OG.seq=(OG.seq||0)+1;OG.pub._seq=OG.seq;
+  let snap=null;try{snap=JSON.parse(JSON.stringify({pub:OG.pub,hands:OG.hands}))}catch(e){}
+  if(snap){
+    try{ogApply(snap)}catch(e){console.warn('local apply',e)}
+    try{if(OG.bc)OG.bc.send({type:'broadcast',event:'st',payload:snap})}catch(e){}
+  }
+  OG.saveDirty=true;
+  const pr=OG.saving?OG.flushP:ogFlush();
+  return wait?pr:Promise.resolve();
+}
 async function ogHostStart(){
   const hk=Math.random()*OG.n|0; OG.deck=ogShuffle(); OG.hands=Array.from({length:OG.n},()=>[]);
   OG.hands[hk]=OG.deck.splice(0,5);
@@ -2642,7 +2774,7 @@ async function ogHandle(m){
   // is also the scoring side; the higher legal card wins (trump beats non-trump).
   p.turn=-1;
   await ogSave();
-  await sleep(OG.n===2?220:350);
+  await sleep(OG.n===2?300:350);
   let w;
   if(OG.n===2){
     const first=p.trick[0],second=p.trick[1];
@@ -2657,7 +2789,7 @@ async function ogHandle(m){
   p.lastTrickWinner=w;
   p.collectSeq=(Number(p.collectSeq)||0)+1;
   await ogSave();
-  await sleep(OG.n===2?450:400);
+  await sleep(400);
   p.collect=null;
   p.trick=[];
   p.turn=w;
@@ -2666,7 +2798,7 @@ async function ogHandle(m){
     p.phase='over';
     p.winner=p.tricks[0]>=7?0:1;
     OG.over=true;
-    await ogSave();
+    await ogSave(true);
     const {data:rd}=await db.from('game_rooms').update({status:'finished',winning_team:p.winner}).eq('id',OG.room.id).select().maybeSingle();
     await handleOnlinePayout(Object.assign({},OG.room,rd||{},{status:'finished',winning_team:p.winner}));
     return;
@@ -2687,8 +2819,18 @@ function ogRenderHand(cards,p){
     }
   });
 }
-function ogApply(row){
-  if(!OG||!row)return; const p=row.pub; const prev=OG.viewPub||OG.pub; OG.viewPub=p; if(!OG.host){OG.pub=p; OG.hands=row.hands;} OG.cardSending=false;
+function ogApply(row,force){
+  if(!OG||!row||!row.pub)return; const p=row.pub;
+  const sq=p._seq;
+  if(!force){
+    if(p.phase==='over'){if(OG.overApplied)return}
+    else if(sq!=null&&sq<=OG.lastSeq)return;
+  }
+  if(p.phase==='over')OG.overApplied=true;
+  if(sq!=null){OG.lastSeq=Math.max(OG.lastSeq,sq);OG.seq=Math.max(OG.seq||0,sq)}
+  OG.lastRow=row;
+  const prev=OG.viewPub||OG.pub; OG.viewPub=p; if(!OG.host){OG.pub=p; OG.hands=row.hands;} OG.cardSending=false;
+  if(OG.sendTimer){clearTimeout(OG.sendTimer);OG.sendTimer=null}
   document.querySelectorAll('#hokm-screen .seat').forEach(e=>{e.classList.remove('turn');e.classList.toggle('hk',+e.id[1]===ogRel(p.hakem))});
   const ts=$h('s'+ogRel(p.turn)); if(p.turn>=0&&ts)ts.classList.add('turn');
   setTrump(p.trump);
@@ -2708,7 +2850,7 @@ function ogApply(row){
   p.trick.forEach(t=>{const e=cardEl(t.card);e.className+=' p'+ogRel(t.seat);tr.appendChild(e)});
   if(p.collect!=null&&p.trick&&p.trick.length){OG.lastT={t:p.trick.map(x=>({p:ogRel(x.seat),c:x.card})),w:ogRel(p.collect)};lastBtnShow(true)}
   if(p.collect!=null && !(prev&&prev.collect===p.collect&&prev.tricks[0]===p.tricks[0]&&prev.tricks[1]===p.tricks[1]&&prev.trick.length===0)){
-    collectAnim(ogRel(p.collect),ogTeam(p.collect)===myT);
+    collectAnim(ogRel(p.collect),ogTeam(p.collect)===myT,380);
   }
   if(p.phase==='trump'){
     ogRenderHand(row.hands[OG.mySeat]||[],p);
@@ -2728,22 +2870,42 @@ function ogApply(row){
     setTimeout(async()=>{try{await refreshUserData();refreshBalH()}catch(e){}},3500);
   } else if(p.turn===OG.mySeat&&p.trick.length<OG.n) toastH('نوبت شماست',800);
 }
-async function ogSend(kind,payload){await db.from('hokm_moves').insert({room_id:OG.room.id,seat:OG.mySeat,kind,payload})}
+/* ارسال حرکت: میزبان مستقیم، مهمان با WebSocket (و دیتابیس به‌عنوان پشتیبان) */
+function ogAnyOk(ps){return new Promise((res,rej)=>{let left=ps.length,err;ps.forEach(p=>p.then(res,e=>{err=e;if(--left===0)rej(err)}))})}
+function ogFastSend(kind,payload){
+  const id=OG.mySeat+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  const msg={room_id:OG.room.id,seat:OG.mySeat,kind,payload:Object.assign({},payload,{id})};
+  if(OG.host){ogEnqueue(msg);return Promise.resolve()}
+  const tasks=[];
+  if(OG.bc){try{tasks.push(Promise.resolve(OG.bc.send({type:'broadcast',event:'mv',payload:msg})).then(r=>{if(r!=='ok')throw new Error('broadcast '+r)}))}catch(e){}}
+  tasks.push(Promise.resolve(db.from('hokm_moves').insert(msg)).then(r=>{if(r&&r.error)throw r.error}));
+  return ogAnyOk(tasks);
+}
+async function ogSend(kind,payload){return ogFastSend(kind,payload)}
+function ogRollbackCard(msg){
+  if(!OG)return;
+  if(OG.sendTimer){clearTimeout(OG.sendTimer);OG.sendTimer=null}
+  OG.cardSending=false;
+  if(OG.lastRow)ogApply(OG.lastRow,true);
+  if(msg)toast(msg,true);
+}
 async function playOnlineCard(card){
   if(!OG||!OG.pub||OG.pub.phase!=='play'||OG.pub.turn!==OG.mySeat)return toast('نوبت شما نیست',true);
   if(OG.cardSending)return;
   const h=(OG.hands&&OG.hands[OG.mySeat])||[];
   if(!ogLegalOf(h,OG.pub.trick).some(c=>c.s===card.s&&c.v===card.v))return toast('باید خال زمین را بازی کنی',true);
   OG.cardSending=true;
-  $h('hand').querySelectorAll('.hokm-card').forEach(e=>e.style.pointerEvents='none');
+  /* نمایش آنی: کارت همان لحظه از دست برداشته و روی میز گذاشته می‌شود */
   try{
-    const {error}=await db.from('hokm_moves').insert({room_id:OG.room.id,seat:OG.mySeat,kind:'card',payload:{card}});
-    if(error)throw error;
-  }catch(e){
-    OG.cardSending=false;
-    $h('hand').querySelectorAll('.hokm-card').forEach(e=>e.style.pointerEvents='auto');
-    toast('کارت ارسال نشد؛ دوباره امتحان کن',true);console.warn('play card error',e);
-  }
+    const rest=h.filter(c=>!(c.s===card.s&&c.v===card.v)).sort((a,b)=>a.s-b.s||b.v-a.v);
+    renderOnlineHand(rest);
+    [...$h('hand').children].forEach(e=>{e.onclick=null;e.style.pointerEvents='none';e.style.opacity='.8'});
+    const e=cardEl(card);e.className+=' p'+ogRel(OG.mySeat);$h('trick').appendChild(e);
+    try{SFX.click()}catch(_){}
+  }catch(e){console.warn('optimistic ui',e)}
+  OG.sendTimer=setTimeout(()=>{OG.sendTimer=null;if(OG&&OG.cardSending)ogRollbackCard('ارتباط کند است؛ دوباره امتحان کن')},4500);
+  try{await ogFastSend('card',{card})}
+  catch(e){console.warn('play card error',e);ogRollbackCard('کارت ارسال نشد؛ دوباره امتحان کن')}
 }
 
 
@@ -3512,6 +3674,338 @@ ogBotCard = kb2BotCard;
   const _hk = ogHandle;
   ogHandle = async function (m) { kb2Record(m); return _hk.apply(this, arguments); };
 }
+
+
+/* ======================= FRIENDS + INBOX (دوستان و نامه‌ها) ======================= */
+const INV_TTL = 120000; // مهلت پاسخ به درخواست بازی: ۱۲۰ ثانیه
+const FR = { links: [], users: {}, invIn: [], seen: new Set(), timer: null, polling: false, first: true, loaded: false, err: null, view: null, wait: null, sending: false, accepting: false, sendingReq: false };
+let frGame = { fid: null, mode: 'free', stake: 50 };
+
+function frToast(m, err) {
+  let t = document.getElementById('frToastBox');
+  if (!t) { t = document.createElement('div'); t.id = 'frToastBox'; document.body.appendChild(t); }
+  t.textContent = m; t.className = (err ? 'err ' : '') + 'show';
+  clearTimeout(t._t); t._t = setTimeout(() => { t.className = err ? 'err' : ''; }, 3200);
+}
+function frErr(e) {
+  const s = String((e && e.message) || e || '');
+  if (/friend_links|game_invites|PGRST20|schema cache|does not exist/i.test(s)) return 'جدول‌های دوستان هنوز در دیتابیس ساخته نشده؛ فایل friends_setup.sql را در Supabase اجرا کنید';
+  return s || 'خطای نامشخص';
+}
+function frName(id) { return (FR.users[String(id)] || {}).username || 'کاربر'; }
+function frLetter(id) { return esc(frName(id).charAt(0).toUpperCase()); }
+function frMe() { return String(currentUser.id); }
+function frBusyPlaying() {
+  try {
+    if (randomPvpMatchActive) return true;
+    if (typeof party !== 'undefined' && party) return true;
+    if (S && S.playing) return true;
+    if (OG && !OG.over) return true;
+  } catch (e) {}
+  return false;
+}
+
+/* ---------- بارگذاری داده‌ها ---------- */
+async function frLoad() {
+  if (!currentUser) return;
+  const me = frMe();
+  const since = new Date(Date.now() - INV_TTL - 5000).toISOString();
+  const l = await db.from('friend_links').select('*').or(`from_id.eq.${me},to_id.eq.${me}`);
+  if (l.error) throw l.error;
+  const i = await db.from('game_invites').select('*').eq('to_id', me).eq('status', 'pending').gte('created_at', since);
+  if (i.error) throw i.error;
+  FR.err = null; FR.links = l.data || []; FR.invIn = i.data || [];
+  const ids = new Set();
+  FR.links.forEach(x => ids.add(String(x.from_id) === me ? String(x.to_id) : String(x.from_id)));
+  FR.invIn.forEach(x => ids.add(String(x.from_id)));
+  if (ids.size) {
+    const u = await db.from('users').select('id,username,last_seen').in('id', [...ids]);
+    (u.data || []).forEach(x => { FR.users[String(x.id)] = x; });
+  }
+  const inReq = FR.links.filter(x => x.status === 'pending' && String(x.to_id) === me);
+  const acc = FR.links.filter(x => x.status === 'accepted');
+  if (!FR.first) {
+    inReq.forEach(x => { if (!FR.seen.has('r' + x.id)) { frToast(frName(x.from_id) + ' برایت درخواست دوستی فرستاد'); try { SFX.coin(); } catch (e) {} } });
+    FR.invIn.forEach(x => { if (!FR.seen.has('i' + x.id)) { frToast(frName(x.from_id) + ' تو را به بازی دعوت کرد'); try { SFX.coin(); } catch (e) {} } });
+    acc.forEach(x => { if (String(x.from_id) === me && !FR.seen.has('a' + x.id)) frToast(frName(x.to_id) + ' درخواست دوستی‌ات را پذیرفت'); });
+  }
+  inReq.forEach(x => FR.seen.add('r' + x.id)); FR.invIn.forEach(x => FR.seen.add('i' + x.id)); acc.forEach(x => FR.seen.add('a' + x.id));
+  FR.first = false; FR.loaded = true;
+  frRenderAll();
+}
+async function frPoll() {
+  if (!currentUser || FR.polling || document.hidden) return;
+  FR.polling = true;
+  try { await frLoad(); } catch (e) { FR.err = e; frRenderAll(); }
+  FR.polling = false;
+}
+function friendsStart() {
+  friendsStop();
+  frSweep().catch(() => {});
+  frPoll();
+  FR.timer = setInterval(frPoll, 5000);
+}
+function friendsStop() {
+  if (FR.timer) { clearInterval(FR.timer); FR.timer = null; }
+  if (FR.wait) frWaitStop();
+  FR.links = []; FR.users = {}; FR.invIn = []; FR.seen = new Set(); FR.first = true; FR.loaded = false; FR.err = null;
+  try { frClose(true); } catch (e) {}
+}
+
+/* ---------- نمایش ---------- */
+function frRenderAll() {
+  if (!currentUser) return;
+  const me = frMe();
+  const n = FR.links.filter(x => x.status === 'pending' && String(x.to_id) === me).length + FR.invIn.length;
+  document.querySelectorAll('.frBadge').forEach(b => { b.textContent = n > 9 ? '+۹' : pfa(n); b.classList.toggle('on', n > 0); });
+  document.querySelectorAll('.frMail').forEach(b => b.classList.toggle('has', n > 0));
+  const v = document.getElementById('view-friends');
+  if (v && v.classList.contains('active')) frRenderFriends();
+  if (FR.view === 'inbox') frRenderInbox();
+}
+function frRenderFriends() {
+  const box = document.getElementById('frList'), out = document.getElementById('frReqOut');
+  if (!box || !out) return;
+  const me = frMe();
+  if (FR.err) { box.innerHTML = `<div class="frWarn">${esc(frErr(FR.err))}</div>`; out.innerHTML = ''; return; }
+  const fr = FR.links.filter(x => x.status === 'accepted').map(x => {
+    const oid = String(x.from_id) === me ? String(x.to_id) : String(x.from_id);
+    const u = FR.users[oid] || { id: oid, username: 'کاربر' };
+    return { link: x, oid, u, on: isUserOnline(u.last_seen) };
+  }).sort((a, b) => (b.on - a.on) || a.u.username.localeCompare(b.u.username));
+  const outReq = FR.links.filter(x => x.status === 'pending' && String(x.from_id) === me);
+  out.innerHTML = outReq.length ? `<div class="frSub">درخواست‌های ارسال‌شده</div>` + outReq.map(x => `<div class="friendRow"><div class="av2">${frLetter(x.to_id)}</div><div class="inf"><b>${esc(frName(x.to_id))}</b><small>در انتظار پاسخ</small></div><div class="actB"><button class="frX" type="button" data-fr="cancelreq" data-l="${x.id}">لغو</button></div></div>`).join('') : '';
+  box.innerHTML = `<div class="frSub">دوستان من <span>${pfa(fr.length)}</span></div>` + (fr.length ? fr.map(f => `<div class="friendRow"><div class="av2">${esc(f.u.username.charAt(0).toUpperCase())}<span class="status-dot ${f.on ? 'onl' : 'off'}"></span></div><div class="inf"><b>${esc(f.u.username)}</b><small>${userUid(f.u)} · ${f.on ? 'آنلاین' : 'آفلاین'}</small></div><div class="actB"><button type="button" class="${f.on ? 'onl' : 'off'}" data-fr="play" data-id="${esc(f.oid)}">⚔️ درخواست بازی</button><button class="frX" type="button" data-fr="rm" data-l="${f.link.id}" title="حذف دوست">✕</button></div></div>`).join('') : `<div class="empty" style="padding:26px 0">هنوز دوستی نداری؛ با «افزودن دوست» شروع کن</div>`);
+}
+function frShow(html, view) {
+  document.getElementById('frModal').innerHTML = html;
+  document.getElementById('frOv').classList.add('show');
+  FR.view = view;
+}
+function frClose(force) {
+  if (FR.wait && !force) return;
+  document.getElementById('frOv').classList.remove('show');
+  FR.view = null;
+}
+
+/* ---------- نامه‌ها (درخواست دوستی + درخواست بازی) ---------- */
+function frOpenInbox() { frShow('', 'inbox'); frRenderInbox(); frPoll(); }
+function frRenderInbox() {
+  if (FR.view !== 'inbox') return;
+  const me = frMe();
+  const reqs = FR.links.filter(x => x.status === 'pending' && String(x.to_id) === me);
+  const invs = FR.invIn.filter(x => Date.now() - new Date(x.created_at) < INV_TTL);
+  let h = `<h3>✉️ نامه‌ها</h3>`;
+  if (FR.err) h += `<div class="frWarn">${esc(frErr(FR.err))}</div>`;
+  invs.forEach(x => {
+    const stake = x.stake || 0, left = Math.max(0, Math.ceil((new Date(x.created_at).getTime() + INV_TTL - Date.now()) / 1000));
+    h += `<div class="frItem"><div class="top"><div class="frAv">${frLetter(x.from_id)}</div><div class="inf"><b>${esc(frName(x.from_id))}</b><small>درخواست بازی تک‌به‌تک · ${pfa(left)} ثانیه مانده</small></div></div>`
+      + (stake > 0 ? `<div class="frChip bet">شرطی · ورودی ${fmt(stake)} T · جایزه برنده ${fmt(Math.floor(stake * 2 * (1 - TAX_RATE)))} T</div>${currentUser.tokens < stake ? `<div class="frWarn" style="margin:8px 0 0">${NOFUND}</div>` : ''}` : `<div class="frChip">غیرشرطی · بازی دوستانه</div>`)
+      + `<div class="frAct"><button class="ok" type="button" data-fr="invok" data-id="${x.id}">قبول بازی</button><button class="no" type="button" data-fr="invno" data-id="${x.id}">رد</button></div></div>`;
+  });
+  reqs.forEach(x => {
+    h += `<div class="frItem"><div class="top"><div class="frAv">${frLetter(x.from_id)}</div><div class="inf"><b>${esc(frName(x.from_id))}</b><small>درخواست دوستی فرستاده</small></div></div><div class="frAct"><button class="ok" type="button" data-fr="reqok" data-id="${x.id}">تایید</button><button class="no" type="button" data-fr="reqno" data-id="${x.id}">رد</button></div></div>`;
+  });
+  if (!invs.length && !reqs.length && !FR.err) h += `<div class="empty" style="padding:30px 0">نامه‌ای نداری</div>`;
+  h += `<button class="btn ghost" type="button" data-fr="close" style="margin-top:6px">بستن</button>`;
+  document.getElementById('frModal').innerHTML = h;
+}
+async function frAnswerReq(id, ok) {
+  try {
+    const r = await db.from('friend_links').update({ status: ok ? 'accepted' : 'declined' }).eq('id', id).eq('to_id', frMe()).eq('status', 'pending').select();
+    if (r.error) throw r.error;
+    if (r.data && r.data.length) frToast(ok ? 'با ' + frName(r.data[0].from_id) + ' دوست شدی' : 'درخواست رد شد');
+    else frToast('این درخواست دیگر معتبر نیست', true);
+  } catch (e) { frToast(frErr(e), true); }
+  await frLoad().catch(() => {});
+}
+async function frDeclineInvite(id) {
+  try { await db.from('game_invites').update({ status: 'declined' }).eq('id', id).eq('status', 'pending'); frToast('درخواست بازی رد شد'); }
+  catch (e) { frToast(frErr(e), true); }
+  await frLoad().catch(() => {});
+}
+
+/* ---------- افزودن دوست ---------- */
+function frOpenAdd() {
+  frShow(`<h3>افزودن دوست</h3><p>نام کاربری یا UID دوستت را وارد کن (مثلاً KG-1A2B3C)</p><div class="field"><input id="frAddIn" type="text" placeholder="نام کاربری یا KG-..." autocomplete="off" autocapitalize="off" onkeydown="if(event.key==='Enter')frSendReq()"></div><button class="btn" type="button" data-fr="addgo">ارسال درخواست دوستی</button><button class="btn ghost" type="button" data-fr="close" style="margin-top:8px">بستن</button>`, 'add');
+  setTimeout(() => { const i = document.getElementById('frAddIn'); if (i) i.focus(); }, 150);
+}
+async function frSendReq() {
+  const inp = document.getElementById('frAddIn'); const raw = inp ? inp.value.trim() : '';
+  if (!raw) return frToast('نام کاربری یا UID را وارد کن', true);
+  if (FR.sendingReq) return; FR.sendingReq = true;
+  try {
+    const r = await findUserByIdentifier(raw);
+    if (r.error) return frToast('کاربری با این مشخصات پیدا نشد', true);
+    const u = { id: r.user.id, username: r.user.username, last_seen: r.user.last_seen };
+    const me = frMe(), oid = String(u.id);
+    if (oid === me) return frToast('نمی‌توانی خودت را اضافه کنی', true);
+    const ex = await db.from('friend_links').select('*').or(`and(from_id.eq.${me},to_id.eq.${oid}),and(from_id.eq.${oid},to_id.eq.${me})`);
+    if (ex.error) throw ex.error;
+    const rows = ex.data || [];
+    if (rows.find(x => x.status === 'accepted')) return frToast(u.username + ' از قبل دوست توست', true);
+    const theirs = rows.find(x => x.status === 'pending' && String(x.from_id) === oid);
+    if (theirs) {
+      await db.from('friend_links').update({ status: 'accepted' }).eq('id', theirs.id);
+      FR.users[oid] = u; frToast('با ' + u.username + ' دوست شدی'); frClose(true); return frLoad();
+    }
+    if (rows.find(x => x.status === 'pending' && String(x.from_id) === me)) return frToast('درخواست قبلاً برای او ارسال شده', true);
+    for (const d of rows.filter(x => x.status === 'declined')) await db.from('friend_links').delete().eq('id', d.id);
+    const ins = await db.from('friend_links').insert({ from_id: me, to_id: oid, status: 'pending' });
+    if (ins.error) throw ins.error;
+    FR.users[oid] = u; frToast('درخواست دوستی برای ' + u.username + ' ارسال شد'); frClose(true); frLoad().catch(() => {});
+  } catch (e) { frToast(frErr(e), true); }
+  finally { FR.sendingReq = false; }
+}
+
+/* ---------- درخواست بازی (فرستنده) با قوانین تک‌به‌تک ---------- */
+function frOpenGame(fid) {
+  const u = FR.users[String(fid)];
+  if (!u) return;
+  if (!isUserOnline(u.last_seen)) return frToast(u.username + ' الان آنلاین نیست', true);
+  if (frBusyPlaying()) return frToast('اول بازی فعلی را تمام کن', true);
+  frGame = { fid: String(fid), mode: 'free', stake: 50 };
+  frRenderGame();
+}
+function frRenderGame() {
+  const u = FR.users[frGame.fid] || { username: 'دوست' }, bet = frGame.mode === 'bet', bal = currentUser.tokens;
+  let h = `<h3>⚔️ بازی با ${esc(u.username)}</h3><p style="margin-bottom:10px">تک‌به‌تک آنلاین؛ دقیقاً با قوانین بازی تصادفی</p>`
+    + `<div class="frSeg"><button type="button" data-fr="gm" data-v="free" class="${!bet ? 'on' : ''}">غیر شرطی</button><button type="button" data-fr="gm" data-v="bet" class="${bet ? 'on' : ''}">شرطی</button></div>`;
+  if (bet) {
+    h += `<div class="frTiers">${[50, 100, 250, 500].map(a => `<button type="button" data-fr="gs" data-v="${a}" class="${a === frGame.stake ? 'on' : ''}">${fmt(a)}</button>`).join('')}</div>`
+      + `<div class="frPrize"><span>جایزه برنده (پس از ۲۰٪ کارمزد)</span><b>${fmt(Math.floor(frGame.stake * 2 * (1 - TAX_RATE)))} T</b></div>`
+      + `<div class="frBal">موجودی شما: <b>${fmt(bal)}</b> توکن</div>` + (bal < frGame.stake ? `<div class="frWarn">${NOFUND}</div>` : '');
+  } else h += `<div class="frFree">بازی دوستانه؛ فقط برای رتبه و ماموریت‌ها</div>`;
+  h += `<div class="frRules"><span>اولین نفر با ۷ دست برنده است</span><span>۱۳ کارت برای هر نفر</span><span>حاکم تصادفی</span></div>`
+    + `<button class="btn" type="button" data-fr="gsend">ارسال درخواست بازی</button><button class="btn ghost" type="button" data-fr="close" style="margin-top:8px">انصراف</button>`;
+  frShow(h, 'game');
+}
+async function frSendGame() {
+  if (FR.sending) return; FR.sending = true;
+  try {
+    if (frBusyPlaying()) return frToast('اول بازی فعلی را تمام کن', true);
+    const u = FR.users[frGame.fid]; if (!u) return;
+    const stake = frGame.mode === 'bet' ? frGame.stake : 0;
+    const fu = await db.from('users').select('last_seen').eq('id', frGame.fid).maybeSingle();
+    if (!fu.data || !isUserOnline(fu.data.last_seen)) return frToast(u.username + ' الان آنلاین نیست', true);
+    if (stake > 0) { if (currentUser.tokens < stake) return frToast(NOFUND, true); await Wallet.lock(stake); }
+    let room = null, inv = null;
+    try {
+      const r = await db.from('game_rooms').insert({ status: 'waiting', mode: '1v1', stake, current_turn: 0, creator_id: currentUser.id, is_private: true }).select().single();
+      if (r.error) throw r.error; room = r.data;
+      const p = await db.from('game_players').insert({ room_id: room.id, profile_id: currentUser.id, seat: 0, team: 0, is_bot: false });
+      if (p.error) throw p.error;
+      const iv = await db.from('game_invites').insert({ from_id: frMe(), to_id: String(frGame.fid), room_id: String(room.id), stake, status: 'pending' }).select().single();
+      if (iv.error) throw iv.error; inv = iv.data;
+    } catch (e) {
+      if (room) frCancelRoom(room.id);
+      if (stake > 0) await Wallet.payout(stake);
+      throw e;
+    }
+    frWaitStart(inv, room, u.username, stake);
+  } catch (e) { frToast(frErr(e), true); }
+  finally { FR.sending = false; }
+}
+function frCancelRoom(rid) { try { db.from('game_rooms').update({ status: 'cancelled' }).eq('id', rid).then(() => {}); } catch (e) {} }
+async function frRefund(inv) {
+  if (!inv || !(inv.stake > 0)) return;
+  const r = await db.from('game_invites').update({ refunded: true }).eq('id', inv.id).eq('refunded', false).select();
+  if (r.data && r.data.length) { try { await Wallet.payout(inv.stake); } catch (e) {} }
+}
+function frWaitStart(inv, room, name, stake) {
+  FR.wait = { inv, room, name, stake, t0: Date.now(), busy: false, timer: null };
+  frShow(`<div class="frSpin"></div><h3>منتظر پاسخ ${esc(name)}</h3><div class="frWaitSec" id="frWaitSec">${pfa(Math.round(INV_TTL / 1000))}</div><p style="margin:6px 0 14px">${stake > 0 ? `بازی شرطی · ورودی ${fmt(stake)} توکن (در صورت رد یا لغو برگردانده می‌شود)` : 'بازی غیرشرطی (دوستانه)'}</p><button class="btn ghost" type="button" data-fr="gcancel">لغو درخواست</button>`, 'wait');
+  FR.wait.timer = setInterval(frWaitTick, 1000);
+}
+function frWaitStop() { if (FR.wait) { if (FR.wait.timer) clearInterval(FR.wait.timer); FR.wait = null; } }
+async function frWaitTick() {
+  const w = FR.wait; if (!w || w.busy) return; w.busy = true;
+  try {
+    const left = Math.max(0, Math.ceil((w.t0 + INV_TTL - Date.now()) / 1000));
+    const el = document.getElementById('frWaitSec'); if (el) el.textContent = pfa(left);
+    const r = await db.from('game_invites').select('status').eq('id', w.inv.id).maybeSingle();
+    const st = r.data && r.data.status;
+    if (st === 'accepted') { frWaitStop(); frClose(true); isOnlineMode = true; joinOnlineRoom(w.room.id); return; }
+    if (st === 'declined' || st === 'cancelled' || st === 'expired') {
+      frWaitStop(); await frRefund(w.inv); frCancelRoom(w.room.id); frClose(true);
+      frToast(st === 'declined' ? w.name + ' درخواست بازی را رد کرد' : 'درخواست بازی منقضی شد', true); return;
+    }
+    if (left <= 0 && st === 'pending') { w.busy = false; await frWaitCancel('expired'); return; }
+  } catch (e) {}
+  if (FR.wait) FR.wait.busy = false;
+}
+async function frWaitCancel(newStatus) {
+  const w = FR.wait; if (!w) return;
+  try {
+    const r = await db.from('game_invites').update({ status: newStatus }).eq('id', w.inv.id).eq('status', 'pending').select();
+    if (r.data && r.data.length) {
+      frWaitStop(); await frRefund(w.inv); frCancelRoom(w.room.id); frClose(true);
+      frToast(newStatus === 'cancelled' ? 'درخواست بازی لغو شد' : 'پاسخی نیامد؛ درخواست منقضی شد', newStatus !== 'cancelled');
+    } else if (newStatus === 'cancelled') frToast('دوستت همین الان پاسخ داد…');
+  } catch (e) { frToast(frErr(e), true); }
+}
+/* اگر برنامه وسط انتظار بسته شده باشد، توکن شرط برگردانده می‌شود */
+async function frSweep() {
+  const me = frMe(), old = new Date(Date.now() - INV_TTL - 10000).toISOString();
+  await db.from('game_invites').update({ status: 'expired' }).eq('from_id', me).eq('status', 'pending').lt('created_at', old);
+  const r = await db.from('game_invites').select('*').eq('from_id', me).gt('stake', 0).eq('refunded', false).in('status', ['declined', 'expired', 'cancelled']);
+  for (const inv of (r.data || [])) { await frRefund(inv); frCancelRoom(inv.room_id); }
+}
+
+/* ---------- قبول درخواست بازی (گیرنده) ---------- */
+async function frAcceptInvite(id) {
+  if (FR.accepting) return; FR.accepting = true;
+  try {
+    const inv = FR.invIn.find(x => String(x.id) === String(id));
+    if (!inv) return frToast('این درخواست دیگر معتبر نیست', true);
+    if (frBusyPlaying()) return frToast('اول بازی فعلی را تمام کن', true);
+    if (Date.now() - new Date(inv.created_at) > INV_TTL + 5000) { frToast('درخواست منقضی شده است', true); return frLoad().catch(() => {}); }
+    const stake = inv.stake || 0;
+    if (stake > 0 && currentUser.tokens < stake) return frToast(NOFUND, true);
+    const su = await db.from('users').select('last_seen').eq('id', inv.from_id).maybeSingle();
+    if (!su.data || !isUserOnline(su.data.last_seen)) {
+      await db.from('game_invites').update({ status: 'cancelled' }).eq('id', inv.id).eq('status', 'pending');
+      frToast('فرستنده الان آنلاین نیست', true); return frLoad().catch(() => {});
+    }
+    const cl = await db.from('game_invites').update({ status: 'accepting' }).eq('id', inv.id).eq('status', 'pending').select();
+    if (!cl.data || !cl.data.length) { frToast('این درخواست لغو یا منقضی شده است', true); return frLoad().catch(() => {}); }
+    const fail = async (msg) => { await db.from('game_invites').update({ status: 'declined' }).eq('id', inv.id); frToast(msg, true); frLoad().catch(() => {}); };
+    const rm = (await db.from('game_rooms').select('*').eq('id', inv.room_id).maybeSingle()).data;
+    if (!rm || rm.status !== 'waiting') return fail('اتاق بازی دیگر فعال نیست');
+    if (stake > 0) { try { await Wallet.lock(stake); } catch (e) { return fail(NOFUND); } }
+    const pe = (await db.from('game_players').insert({ room_id: rm.id, profile_id: currentUser.id, seat: 1, team: 1, is_bot: false })).error;
+    if (pe) { if (stake > 0) await Wallet.payout(stake); return fail('پیوستن به بازی ناموفق بود'); }
+    await db.from('game_rooms').update({ status: 'playing' }).eq('id', rm.id);
+    await db.from('game_invites').update({ status: 'accepted' }).eq('id', inv.id);
+    FR.invIn = FR.invIn.filter(x => String(x.id) !== String(id));
+    frClose(true); frRenderAll();
+    isOnlineMode = true; joinOnlineRoom(rm.id);
+  } catch (e) { frToast(frErr(e), true); }
+  finally { FR.accepting = false; }
+}
+
+/* ---------- مدیریت کلیک‌ها ---------- */
+document.addEventListener('click', function (e) {
+  const t = e.target.closest('[data-fr]'); if (!t) return;
+  const a = t.dataset.fr, id = t.dataset.id, v = t.dataset.v, l = t.dataset.l;
+  try { SFX.click(); } catch (_) {}
+  if (a === 'inbox') frOpenInbox();
+  else if (a === 'add') frOpenAdd();
+  else if (a === 'addgo') frSendReq();
+  else if (a === 'close') frClose();
+  else if (a === 'reqok') frAnswerReq(id, true);
+  else if (a === 'reqno') frAnswerReq(id, false);
+  else if (a === 'invok') frAcceptInvite(id);
+  else if (a === 'invno') frDeclineInvite(id);
+  else if (a === 'play') frOpenGame(id);
+  else if (a === 'gm') { frGame.mode = v; frRenderGame(); }
+  else if (a === 'gs') { frGame.stake = +v; frRenderGame(); }
+  else if (a === 'gsend') frSendGame();
+  else if (a === 'gcancel') frWaitCancel('cancelled');
+  else if (a === 'rm') { if (confirm('این دوست از لیست حذف شود؟')) db.from('friend_links').delete().eq('id', l).then(() => frLoad().catch(() => {})); }
+  else if (a === 'cancelreq') db.from('friend_links').delete().eq('id', l).then(() => frLoad().catch(() => {}));
+});
+document.getElementById('frOv').addEventListener('click', function (e) { if (e.target === this) frClose(); });
 
 </script>
 </body>
