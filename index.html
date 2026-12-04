@@ -947,6 +947,17 @@ body[data-theme=galaxy]::after{background-image:radial-gradient(1px 1px at 60px 
 #lobby1v1 .dlTitle svg{width:24px;height:24px}#lobby1v1 .dlTitle b{font-size:19px}
 #lobby1v1 .vsMid i{font-style:normal;font-weight:900;font-size:22px;background:linear-gradient(135deg,#ffd45a,#ff6a3d);-webkit-background-clip:text;background-clip:text;color:transparent}
 </style>
+<style id="kianiV4">
+#lobbyOff .offVs{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:4px 0 10px;padding:12px 8px;border-radius:22px;background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.14)}
+#lobbyOff .offVs .tm{flex:1;display:flex;gap:8px;justify-content:center;padding:8px 4px;border-radius:16px}
+#lobbyOff .offVs .tm.me{background:linear-gradient(160deg,rgba(34,228,255,.18),transparent)}
+#lobbyOff .offVs .tm.op{background:linear-gradient(160deg,rgba(255,46,147,.2),transparent)}
+#lobbyOff .offVs .pl{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+#lobbyOff .offVs .pav{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:24px;overflow:hidden;background:linear-gradient(145deg,#2a3a8a,#0e1850);border:2px solid var(--gold);box-shadow:0 0 14px var(--glow)}
+#lobbyOff .offVs .tm.op .pav{border-color:#ff5aa5}
+#lobbyOff .offVs .pl b{font-size:11.5px;color:var(--ink);max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lobbyOff .offVs .vsM i{font-style:normal;font-weight:900;font-size:20px;background:linear-gradient(135deg,#ffd45a,#ff6a3d);-webkit-background-clip:text;background-clip:text;color:transparent}
+</style>
 <style id="aceCSS">
 #hokm-screen .hokm-card.aceC{--w:34px;position:absolute;z-index:12;pointer-events:none;transition:opacity .2s}
 #hokm-screen .hokm-card.aceC.win{z-index:13;box-shadow:0 0 0 3px var(--gold),0 0 26px 6px var(--gold)}
@@ -1160,9 +1171,10 @@ body[data-theme=galaxy]::after{background-image:radial-gradient(1px 1px at 60px 
     <div class="ov h" id="lobbyOff"><div class="box">
       <h2>🤖 حکم آفلاین</h2>
       <div class="wal" id="walBoxOff"></div>
+      <div class="offVs"><div class="tm me"><div class="pl"><div class="pav" id="offMeAv">👤</div><b id="offMeName">شما</b></div><div class="pl"><div class="pav">🤴</div><b>هم‌تیمی</b></div></div><div class="vsM"><i>VS</i></div><div class="tm op"><div class="pl"><div class="pav">🧙</div><b>حریف ۱</b></div><div class="pl"><div class="pav">🥷</div><b>حریف ۲</b></div></div></div>
       <p>نوع بازی</p>
       <div class="row"><button id="mFreeOff" class="on">غیر شرطی</button><button id="mBetOff">شرطی</button></div>
-      <p>تعداد دور (دور بیشتر = سخت‌تر)</p>
+      <p>تعداد دست</p>
       <div class="row" id="rdsOff"></div>
       <div id="betBoxOff" style="display:none">
         <p>مبلغ ورودی هر نفر (توکن)</p>
@@ -1671,7 +1683,7 @@ const Wallet = {
 
 const HokmCFG={amounts:[50,100,250,500],tricksToWin:7};
 const OFF_BET_MULT=1.6, OFF_BET_OPP_WIN=0.7; // ضریب جایزه و شانس برد حریف در آفلاین شرطی
-const MODES={1:{n:1,mult:1.5,lv:1,label:'تک دور'},3:{n:3,mult:2.3,lv:3,label:'سه دور'},7:{n:7,mult:3.3,lv:3,label:'هفت دور'}};
+const MODES={1:{n:1,mult:1.5,lv:1,label:'تک‌دست'},3:{n:3,mult:2.3,lv:3,label:'سه‌دست'},7:{n:7,mult:3.3,lv:3,label:'هفت‌دست'}};
 const TH=[
  {id:'night',n:'شب طلایی',ic:'♠',mk:'♠',av:['👤','🤴','🧙','🥷'],dc:['✨','⭐','✨','⭐','✨','⭐']},
  {id:'christmas',n:'کریسمس',ic:'🎄',mk:'🎄',av:['🎅','🤶','⛄','🧝'],dc:['❄️','🎄','⭐','❄️','🎁','✨']},
@@ -1772,18 +1784,18 @@ $h('btnMode1v1').onclick = async () => {
 /* ---------- OFFLINE LOBBY ---------- */
 function buildRdsOff(){
   $h('rdsOff').innerHTML='';
-  for(const k in MODES){const m=MODES[k],b=document.createElement('button');b.textContent=`${m.label} ×${m.mult}`;if(+k===roundsOff)b.className='on';
+  for(const k in MODES){const m=MODES[k],b=document.createElement('button');b.textContent=modeOff==='bet'?`${m.label} ×${+k===1?OFF_BET_MULT:m.mult}`:m.label;if(+k===roundsOff)b.className='on';
     b.onclick=()=>{roundsOff=+k;buildRdsOff();if(modeOff==='bet')buildAmtsOff()};$h('rdsOff').appendChild(b)}
 }
 function buildAmtsOff(){
   $h('amtsOff').innerHTML='';
   HokmCFG.amounts.forEach(a=>{const b=document.createElement('button');b.textContent=fmtH(a);b.className=(a===stakeOff?'on ':'')+(a>BALoff?'low':'');
     b.onclick=()=>{stakeOff=a;buildAmtsOff();warnH('warnOff',a>BALoff?NOFUND:'')};$h('amtsOff').appendChild(b)});
-  const m=MODES[roundsOff],w=Math.round(stakeOff*OFF_BET_MULT);
-  const bi=$h('betInfoOff');if(bi)bi.innerHTML=`ضریب شرطی آفلاین: <b>×${OFF_BET_MULT}</b><br>جایزه برد با ورودی ${fmtH(stakeOff)}: <b style="color:var(--gold)">${fmtH(w)}</b> توکن`;
+  const m=MODES[roundsOff],mu=roundsOff===1?OFF_BET_MULT:m.mult,w=Math.round(stakeOff*mu);
+  const bi=$h('betInfoOff');if(bi)bi.innerHTML=`ضریب شرطی آفلاین: <b>×${mu}</b><br>جایزه برد با ورودی ${fmtH(stakeOff)}: <b style="color:var(--gold)">${fmtH(w)}</b> توکن`;
 }
-$h('mFreeOff').onclick=()=>{modeOff='free';{const r=$h('rdsOff');if(r){r.style.display='';if(r.previousElementSibling)r.previousElementSibling.style.display=''}}$h('mFreeOff').className='on';$h('mBetOff').className='';$h('betBoxOff').style.display='none'};
-$h('mBetOff').onclick=()=>{modeOff='bet';{const r=$h('rdsOff');if(r){r.style.display='none';if(r.previousElementSibling)r.previousElementSibling.style.display='none'}}$h('mBetOff').className='on';$h('mFreeOff').className='';$h('betBoxOff').style.display='block';buildAmtsOff();warnH('warnOff',stakeOff>BALoff?NOFUND:'')};
+$h('mFreeOff').onclick=()=>{modeOff='free';buildRdsOff();$h('mFreeOff').className='on';$h('mBetOff').className='';$h('betBoxOff').style.display='none'};
+$h('mBetOff').onclick=()=>{modeOff='bet';buildRdsOff();$h('mBetOff').className='on';$h('mFreeOff').className='';$h('betBoxOff').style.display='block';buildAmtsOff();warnH('warnOff',stakeOff>BALoff?NOFUND:'')};
 
 /* آفلاین شرطی با ضریب ثابت و شانس اعلام‌شده */
 (function(){
@@ -1875,7 +1887,7 @@ function startMatchOffline(rounds){
   offStop();OFFACT=true;
   let m=MODES[rounds];
   let fav=null;
-  if(modeOff==='bet'){m={...MODES[1],mult:OFF_BET_MULT,label:'تک دور'};fav=Math.random()<OFF_BET_OPP_WIN?1:0} // تیم مورد حمایت قرعه
+  if(modeOff==='bet'){m={...MODES[rounds],mult:rounds===1?OFF_BET_MULT:MODES[rounds].mult};fav=Math.random()<OFF_BET_OPP_WIN?1:0} // تیم مورد حمایت قرعه
   M={...m,w:[0,0],r:1,need:Math.floor(m.n/2)+1,hk:Math.random()*4|0,aceDone:false,fav};
   playRoundOffline();
 }
@@ -4276,6 +4288,11 @@ TH.push({id:'galaxy',n:'کهکشانی',ic:'🪐',mk:'🪐',av:['🧑‍🚀','�
   const sync=()=>{if(document.body.getAttribute('data-theme')==='galaxy')applyHokmTheme(gi);else if(TH[thI]&&TH[thI].id==='galaxy')applyHokmTheme(0)};
   new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-theme']});sync();})();
 
+
+/* ===== fixes: جایزه تک‌به‌تک، لابی آفلاین ===== */
+['pvpFreeBtn','pvpBetBtn'].forEach(id=>{const b=$h(id),f=b.onclick;b.onclick=function(){f.apply(this,arguments);try{duelPrize()}catch(e){}}});
+$h('btnModeOffline').addEventListener('click',()=>{try{$h('offMeAv').innerHTML=avHTML(eqAv(currentUser));$h('offMeName').textContent=currentUser.username||'شما'}catch(e){}buildRdsOff()});
+buildRdsOff();
 </script>
 </body>
 </html>
