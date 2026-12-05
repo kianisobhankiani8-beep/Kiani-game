@@ -958,6 +958,49 @@ body[data-theme=galaxy]::after{background-image:radial-gradient(1px 1px at 60px 
 #lobbyOff .offVs .pl b{font-size:11.5px;color:var(--ink);max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lobbyOff .offVs .vsM i{font-style:normal;font-weight:900;font-size:20px;background:linear-gradient(135deg,#ffd45a,#ff6a3d);-webkit-background-clip:text;background-clip:text;color:transparent}
 </style>
+<style id="kianiGX">
+html body #authScreen{background:radial-gradient(80% 50% at 50% 30%,#2b0a6b,transparent 70%),#02000f!important;overflow-y:auto;overflow-x:hidden;padding:20px 18px}
+@keyframes gxSpin{to{transform:rotate(360deg)}}
+@keyframes gxTw{from{opacity:.15}to{opacity:1}}@keyframes gxPul{50%{transform:scale(1.06);box-shadow:0 0 50px #00f0ff,inset 0 0 44px #7c3aed}}
+@keyframes gxBeat{0%,100%{transform:rotate(-7deg) scale(.96);filter:drop-shadow(0 0 8px #9df3ff)}50%{transform:rotate(7deg) scale(1.18);filter:drop-shadow(0 0 22px #00f0ff)}}
+@keyframes gxRip{0%{transform:scale(.7);opacity:.7}100%{transform:scale(1.55);opacity:0}}
+@keyframes gxShoot{0%{transform:translate(0,0) rotate(35deg);opacity:0}4%{opacity:1}14%{transform:translate(260px,180px) rotate(35deg);opacity:0}100%{opacity:0}}
+@keyframes gxTxt{to{background-position:-250% 0}}@keyframes gxShine{0%,55%{left:-80px}100%{left:120%}}
+#authScreen .gxGal{position:fixed;left:50%;top:26%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;pointer-events:none;background:conic-gradient(from 0deg,transparent,#7c3aed66,transparent 25%,#00b4ff55 40%,transparent 55%,#ff46c855 75%,transparent);-webkit-mask:radial-gradient(circle,#000 0,transparent 60%);mask:radial-gradient(circle,#000 0,transparent 60%);animation:gxSpin 90s linear infinite!important}
+#authScreen .gxStars{position:fixed;inset:0;pointer-events:none}#authScreen .gxStars i{position:absolute;border-radius:50%;background:#fff;animation:gxTw 3s ease-in-out infinite alternate!important}
+#authScreen .gxSh{position:fixed;left:8%;top:8%;width:110px;height:2px;background:linear-gradient(90deg,#fff,transparent);opacity:0;pointer-events:none;animation:gxShoot 5s linear infinite!important}
+#authScreen .gxSh.b{left:40%;top:18%;animation-delay:1.8s!important}#authScreen .gxSh.c{left:20%;top:30%;animation-delay:3.4s!important}
+#authScreen .gxWrap{position:relative;z-index:1;width:100%;max-width:360px;margin:auto;display:flex;flex-direction:column;align-items:center;color:#fff}
+#authScreen .gxPortal{position:relative;width:150px;height:150px;margin:44px 0 26px;flex:none}
+#authScreen .gxRing{position:absolute;inset:0;border-radius:50%;border:2px solid #9df3ff;box-shadow:0 0 30px #00f0ff,inset 0 0 30px #7c3aed;animation:gxPul 3s ease-in-out infinite!important}
+#authScreen .gxOrb{position:absolute;inset:-18px;animation:gxSpin 7s linear infinite!important}
+#authScreen .gxOrb::before{content:"";position:absolute;top:0;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffd9a8,#e0613d);box-shadow:0 0 14px #ff7a5a}
+#authScreen .gxOrb.o2{inset:-34px;animation-duration:11s!important;animation-direction:reverse!important}
+#authScreen .gxOrb.o2::before{width:9px;height:9px;margin-left:-4px;background:#9df3ff;box-shadow:0 0 12px #00f0ff}
+#authScreen .gxEm{position:absolute;inset:14px;border-radius:50%;background:radial-gradient(circle,#4c1d95,#0a0535 70%)}
+#authScreen .gxEm .sp{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;animation:gxBeat 2.4s ease-in-out infinite!important}
+#authScreen .gxEm::before,#authScreen .gxEm::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #9df3ff;animation:gxRip 2.4s ease-out infinite!important}
+#authScreen .gxEm::after{animation-delay:1.2s!important}
+#authScreen .gxT{margin:6px 0 2px;font-size:30px;letter-spacing:3px;text-align:center;font-weight:900;background:linear-gradient(90deg,#9df3ff,#c9a7ff,#ff9be3,#9df3ff);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gxTxt 6s linear infinite!important}
+#authScreen .gxSub{margin:0 0 14px;font-size:12px;color:#b4b9f0;text-align:center}
+#authScreen .gxBox{width:100%;max-width:360px;margin:0;padding:16px;border-radius:26px;text-align:right;animation:none!important;background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.04));border:1px solid rgba(157,243,255,.35);backdrop-filter:blur(14px);box-shadow:0 20px 50px #0009,0 0 40px #7c3aed55,inset 0 1px 0 #fff5}
+#authScreen .gxSeg{display:flex;padding:4px;border-radius:16px;margin-bottom:12px;background:rgba(0,0,0,.35);position:relative}
+#authScreen .gxSeg button{flex:1;border:0;background:transparent;color:#fff;font:800 13px Tahoma,Arial,sans-serif;padding:10px;border-radius:12px;opacity:.7;position:relative;z-index:1}
+#authScreen .gxSeg button.on{opacity:1}
+#authScreen .gxSeg i{position:absolute;top:4px;bottom:4px;right:4px;width:calc(50% - 4px);border-radius:12px;background:linear-gradient(135deg,#7c3aed,#0a6ad8);transition:transform .35s cubic-bezier(.3,1.4,.5,1)!important}
+#authScreen .gxSeg.reg i{transform:translateX(-100%)}
+#authScreen .field{position:relative;margin-bottom:10px}
+#authScreen .gxI{position:absolute;right:14px;top:50%;width:20px;height:20px;margin-top:-10px;z-index:1;fill:none;stroke:#9df3ff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+#authScreen .field input{width:100%;outline:0;color:#fff!important;font:13px Tahoma,Arial,sans-serif;padding:14px 44px 14px 14px!important;border-radius:15px!important;background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.2)!important;transition:.25s!important}
+#authScreen .gxHint{max-height:0;overflow:hidden;opacity:0;font-size:11.5px;margin:-4px 4px 0;transition:.3s!important}#authScreen .gxHint.show{max-height:30px;opacity:1;margin-bottom:8px}#authScreen .gxHint.ok{color:#6dffb0}#authScreen .gxHint.bad{color:#ff8fb0}
+#authScreen .field input::placeholder{color:rgba(255,255,255,.55)}
+#authScreen .field input:focus{background:rgba(255,255,255,.17)!important;box-shadow:0 0 0 3px #00f0ff55!important}
+#authScreen .gxRef{max-height:0;opacity:0;overflow:hidden;margin:0;transition:max-height .4s,opacity .4s,margin .4s!important}
+#authScreen.regon .gxRef{max-height:70px;opacity:1;margin-bottom:10px}
+#authScreen .btn#gxGo{position:relative;overflow:hidden;width:100%;border:0;padding:15px;border-radius:17px;margin-top:4px;font:900 15px Tahoma,Arial,sans-serif;color:#fff;background:linear-gradient(135deg,#00c8ff,#7c3aed)!important;box-shadow:0 10px 28px #7c3aed99!important}
+#authScreen .btn#gxGo::after{content:"";position:absolute;top:0;bottom:0;width:50px;left:-80px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation:gxShine 3.2s ease-in-out infinite!important}
+#authScreen .gxNote{text-align:center;font-size:10.5px;color:#fff;opacity:.65;margin:10px 0 0}
+</style>
 <style id="aceCSS">
 #hokm-screen .hokm-card.aceC{--w:34px;position:absolute;z-index:12;pointer-events:none;transition:opacity .2s}
 #hokm-screen .hokm-card.aceC.win{z-index:13;box-shadow:0 0 0 3px var(--gold),0 0 26px 6px var(--gold)}
@@ -973,18 +1016,32 @@ body[data-theme=galaxy]::after{background-image:radial-gradient(1px 1px at 60px 
 <div class="loading" id="loadingScreen"><div class="spinner"></div></div>
 
 <div id="authScreen">
-  <div class="auth-box">
-    <div class="auth-logo"><svg viewBox="0 0 24 24" style="stroke:#fff"><rect x="3" y="3" width="18" height="18" rx="5"/><g style="fill:#fff;stroke:none"><circle cx="8" cy="8" r="1.4"/><circle cx="16" cy="8" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="8" cy="16" r="1.4"/><circle cx="16" cy="16" r="1.4"/></g></svg></div>
-    <h2>KIANI GAMES</h2>
-    <p style="color:var(--muted);margin:0 0 24px;font-size:13.5px">ورود یا ساخت حساب جدید</p>
-    <div class="field"><input type="text" id="authUser" placeholder="نام کاربری" maxlength="24" autocomplete="username"></div>
-    <div class="field"><input type="password" id="authPass" placeholder="رمز عبور (حداقل 6 کاراکتر)" autocomplete="current-password"></div>
-    <div class="field" style="margin-bottom:0"><input type="text" id="authRef" placeholder="کد دعوت یا نام کاربری دوست (اختیاری، فقط برای ساخت حساب)" maxlength="24" autocomplete="off" style="font-size:12.5px"></div>
-    <button class="btn" id="btnLogin" type="button" style="margin-top:8px">ورود به بازی‌ها</button>
-    <button class="btn ghost" id="btnRegister" type="button" style="margin-top:10px">ساخت حساب</button>
+  <i class="gxGal"></i><div class="gxStars" id="gxStars"></div><i class="gxSh"></i><i class="gxSh b"></i><i class="gxSh c"></i>
+  <div class="gxWrap">
+    <div class="gxPortal"><i class="gxRing"></i><div class="gxOrb"></div><div class="gxOrb o2"></div>
+      <div class="gxEm">
+        <svg class="sp" viewBox="0 0 24 24"><defs>
+          <linearGradient id="gxSg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9df3ff"/></linearGradient>
+          <linearGradient id="gxShn" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="7" y2="7"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" from="-10 -10" to="26 26" dur="3s" repeatCount="indefinite"/></linearGradient></defs>
+          <path fill="url(#gxSg)" d="M12 2C9 7 4 9.5 4 13.5a4 4 0 0 0 6.5 3.1c-.2 1.6-.9 3-2 4.4h7c-1.1-1.4-1.8-2.8-2-4.4A4 4 0 0 0 20 13.5C20 9.5 15 7 12 2z"/>
+          <path fill="url(#gxShn)" d="M12 2C9 7 4 9.5 4 13.5a4 4 0 0 0 6.5 3.1c-.2 1.6-.9 3-2 4.4h7c-1.1-1.4-1.8-2.8-2-4.4A4 4 0 0 0 20 13.5C20 9.5 15 7 12 2z"/>
+        </svg>
+      </div>
+    </div>
+    <h1 class="gxT">KIANI GAMES</h1>
+    <p class="gxSub">از دروازه‌ی کهکشان وارد بازی شو</p>
+    <div class="auth-box gxBox">
+      <div class="gxSeg"><i></i><button type="button" class="on" data-t="0">ورود</button><button type="button" data-t="1">ساخت حساب</button></div>
+      <div class="field"><svg class="gxI" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><input type="text" id="authUser" placeholder="نام کاربری" maxlength="24" autocomplete="username"></div>
+      <div class="gxHint" id="gxHint"></div>
+      <div class="field"><svg class="gxI" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input type="password" id="authPass" placeholder="رمز عبور (حداقل 6 کاراکتر)" autocomplete="current-password"></div>
+      <div class="field gxRef"><svg class="gxI" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M4 13h16M12 9c-3 0-4.5-1-4.5-2.5S9 4 10 4c1.200 0 2 2.500 2 5zm0 0c3 0 4.500-1 4.500-2.500S15 4 14 4c-1.200 0-2 2.500-2 5z"/></svg><input type="text" id="authRef" placeholder="کد دعوت دوست (اختیاری)" maxlength="24" autocomplete="off"></div>
+      <button class="btn" id="gxGo" type="button">ورود به بازی‌ها</button>
+      <button id="btnLogin" type="button" style="display:none"></button><button id="btnRegister" type="button" style="display:none"></button>
+      <p class="gxNote">با ورود، قوانین بازی رو می‌پذیری</p>
+    </div>
   </div>
 </div>
-
 <div id="app">
   <div class="header">
     <div class="user"><div class="avatar" id="avatar">K</div><div><small>خوش آمدید</small><b id="helloUser">-</b></div></div>
@@ -1028,6 +1085,7 @@ body[data-theme=galaxy]::after{background-image:radial-gradient(1px 1px at 60px 
         <svg class="art" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="width:48px;height:48px;margin:0;flex:none;animation:none"><path d="M10 14h44a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H32l-12 10v-10h-10a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z" fill="#22c55e"/><circle cx="22" cy="29" r="3" fill="#fff"/><circle cx="32" cy="29" r="3" fill="#fff"/><circle cx="42" cy="29" r="3" fill="#fff"/></svg>
         <div><b>نظرات و امتیاز</b><small>نظرت رو بنویس و به بازی نمره بده</small></div>
       </div>
+      <div class="hubTile adminTile" id="adminTile" style="--tc:#a855f7;grid-column:1/-1;display:none;align-items:center;gap:14px;padding:14px 18px;text-align:right" onclick="document.getElementById('adminBtn').click()" role="button"><svg viewBox="0 0 24 24" width="40" height="40" style="flex:none;color:#a855f7;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><div><b>پنل مدیریت</b><small>سفارش‌ها، کاربران و توکن‌ها</small></div></div>
     </div>
   </section>
 
@@ -1374,6 +1432,7 @@ async function doRegister(){
   if(!/^[a-z0-9_]{3,24}$/.test(u)){SFX.error();return toast("نام کاربری: 3 تا 24 حرف انگلیسی، عدد یا _",true)}
   if(p.length<6){SFX.error();return toast("رمز عبور حداقل 6 کاراکتر باشد.",true)}
   showLoading(true);
+  try { if(await gxNameTaken(u)){showLoading(false);SFX.error();return toast("این نام کاربری قبلاً گرفته شده.",true)} } catch(e){}
   try {
     const res = await fetch(SUPABASE_URL + "/rest/v1/rpc/register_user", {
       method: "POST",
@@ -1394,6 +1453,12 @@ async function doRegister(){
       try { refMsg = (await applyReferral(u, refRaw)) ? '<p style="color:var(--gold);font-size:14px;font-weight:bold;">کد دعوت ثبت شد ✓</p>' : '<p style="color:var(--muted);font-size:13px;">کد دعوت معتبر نبود، ولی حساب شما ساخته شد.</p>'; } catch(e) { console.warn("referral", e); }
     }
     if ($("authRef")) $("authRef").value = "";
+    try{
+      showLoading(true);
+      const nu=await supabaseFetch("users?username=eq."+encodeURIComponent(u));
+      showLoading(false);
+      if(nu&&nu[0]){ toast("حساب ساخته شد؛ خوش آمدی "+u+"!"); startSession(nu[0]); return; }
+    }catch(e){ showLoading(false); }
     showModal(`
       <div class="okring">✓</div>
       <h3>ثبت‌نام با موفقیت انجام شد!</h3>
@@ -1462,6 +1527,7 @@ function countUp(el,to){
 function renderAll(){
   if(!currentUser) return;
   $("helloUser").textContent = currentUser.username;
+  try{ var _at=$("adminTile"); if(_at) _at.style.display=currentUser.is_admin?"flex":"none"; }catch(e){}
   try{ setHeaderAvatar(); }catch(e){ $("avatar").textContent = currentUser.username.charAt(0).toUpperCase(); }
   try{ var _hd=$("hubDot"); if(_hd) _hd.classList.toggle("on", missionsReady(currentUser)); }catch(e){}
   countUp($("balAmount"), currentUser.tokens);
@@ -4293,6 +4359,21 @@ TH.push({id:'galaxy',n:'کهکشانی',ic:'🪐',mk:'🪐',av:['🧑‍🚀','�
 ['pvpFreeBtn','pvpBetBtn'].forEach(id=>{const b=$h(id),f=b.onclick;b.onclick=function(){f.apply(this,arguments);try{duelPrize()}catch(e){}}});
 $h('btnModeOffline').addEventListener('click',()=>{try{$h('offMeAv').innerHTML=avHTML(eqAv(currentUser));$h('offMeName').textContent=currentUser.username||'شما'}catch(e){}buildRdsOff()});
 buildRdsOff();
+
+(function(){var b=document.getElementById('gxStars');if(b){var h='';for(var i=0;i<70;i++){var z=1+Math.random()*2;h+='<i style="left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;width:'+z+'px;height:'+z+'px;animation-duration:'+(1.5+Math.random()*2.5)+'s;animation-delay:'+(Math.random()*3)+'s"></i>'}b.innerHTML=h}
+var sc=document.getElementById('authScreen'),seg=sc.querySelector('.gxSeg'),go=document.getElementById('gxGo'),mode=0;
+seg.querySelectorAll('button').forEach(function(x){x.onclick=function(){mode=+x.dataset.t;seg.classList.toggle('reg',mode===1);sc.classList.toggle('regon',mode===1);seg.querySelectorAll('button').forEach(function(y){y.classList.toggle('on',y===x)});go.textContent=mode?'ساخت حساب و شروع':'ورود به بازی‌ها'}});
+var hi=document.getElementById('gxHint'),au=document.getElementById('authUser'),tm=null;
+function hint(c,x){hi.className='gxHint'+(c?' show '+c:'');hi.textContent=x||''}
+au.addEventListener('input',function(){clearTimeout(tm);if(mode!==1){hint();return}var u=au.value.trim().toLowerCase();if(!u){hint();return}
+ if(!/^[a-z0-9_]{3,24}$/.test(u)){hint('bad','۳ تا ۲۴ حرف انگلیسی، عدد یا _');return}
+ tm=setTimeout(async function(){try{var tk=await gxNameTaken(u);if(au.value.trim().toLowerCase()!==u)return;tk?hint('bad','این نام کاربری قبلاً گرفته شده'):hint('ok','این نام کاربری آزاد است')}catch(e){hint()}},450)});
+seg.querySelectorAll('button').forEach(function(x){x.addEventListener('click',function(){au.dispatchEvent(new Event('input'))})});
+go.onclick=function(){document.getElementById(mode?'btnRegister':'btnLogin').click()};})();
+
+async function gxNameTaken(u){var q=u.replace(/\\/g,'\\\\').replace(/%/g,'\\%').replace(/_/g,'\\_');
+ var rows=await supabaseFetch('users?select=username&username=ilike.'+encodeURIComponent(q)+'&limit=5');
+ return !!(rows&&rows.some(function(r){return String(r.username).toLowerCase()===u}))}
 </script>
 </body>
 </html>
